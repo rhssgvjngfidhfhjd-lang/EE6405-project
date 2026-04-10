@@ -1,0 +1,56 @@
+{
+  "qwen3-8b": {
+    "cnn_dailymail": {
+      "bleu": 0.0593,
+      "rouge1": 0.3388,
+      "rouge2": 0.1073,
+      "rougeL": 0.2144,
+      "meteor": 0.3165,
+      "bertscore_f1": 0.8727
+    },
+    "wmt": {
+      "bleu": 0.2542,
+      "rouge1": 0.5988,
+      "rouge2": 0.3433,
+      "rougeL": 0.5158,
+      "meteor": 0.5801,
+      "bertscore_f1": 0.9426
+    }
+  },
+  "deepseek-r1": {
+    "cnn_dailymail": {
+      "bleu": 0.0588,
+      "rouge1": 0.3435,
+      "rouge2": 0.1044,
+      "rougeL": 0.2141,
+      "meteor": 0.2888,
+      "bertscore_f1": 0.8741
+    },
+    "wmt": {
+      "bleu": 0.2422,
+      "rouge1": 0.5833,
+      "rouge2": 0.3259,
+      "rougeL": 0.505,
+      "meteor": 0.558,
+      "bertscore_f1": 0.9396
+    }
+  },
+  "t5-base": {
+    "cnn_dailymail": {
+      "bleu": 0.1186,
+      "rouge1": 0.3856,
+      "rouge2": 0.1697,
+      "rougeL": 0.2713,
+      "meteor": 0.3296,
+      "bertscore_f1": 0.873
+    },
+    "wmt": {
+      "bleu": 0.1911,
+      "rouge1": 0.5449,
+      "rouge2": 0.2787,
+      "rougeL": 0.4715,
+      "meteor": 0.5142,
+      "bertscore_f1": 0.9304
+    }
+  }
+}
