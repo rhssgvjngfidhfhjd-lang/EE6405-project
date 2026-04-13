@@ -1,6 +1,8 @@
 # LLM-ChatBot
 
-一个基于 Vue 3 的 LLM 聊天前端，附带针对摘要与翻译任务的模型评测基准（Benchmark）。
+中文版本｜[English Version](README.en.md)
+
+基于 Vue 3 的 LLM 聊天前端，附带针对摘要与翻译任务的模型评测基准（Benchmark）。
 
 ---
 
@@ -12,13 +14,20 @@ LLM-ChatBot/
 │   ├── components/
 │   │   ├── ChatInput.vue       # 输入框（Enter 发送 / Shift+Enter 换行）
 │   │   ├── ChatMessage.vue     # 消息气泡（Markdown 渲染 + 推理过程折叠）
-│   │   ├── SideMenu.vue        # 左侧对话列表（新建 / 切换 / 重命名 / 删除）
+│   │   ├── SideMenu.vue        # 侧边栏（对话列表 + 设置 + 语言切换 + 折叠）
 │   │   └── SettingDialog.vue   # 设置弹窗（模型 / API Key / 参数）
 │   ├── views/
 │   │   └── ChatView.vue        # 主聊天页面
 │   ├── stores/
 │   │   ├── chat.js             # 对话状态（Pinia，localStorage 持久化）
-│   │   └── setting.js          # 设置状态（模型列表、参数）
+│   │   ├── setting.js          # 设置状态（模型列表、参数）
+│   │   └── language.js         # 语言状态（zh/en 切换）
+│   ├── locale/
+│   │   ├── index.js            # vue-i18n 实例配置
+│   │   ├── zh.js               # 中文翻译
+│   │   └── en.js               # 英文翻译
+│   ├── router/
+│   │   └── index.js            # Vue Router 配置
 │   └── utils/
 │       ├── api.js              # fetch 封装（流式 / 非流式）
 │       ├── messageHandler.js   # SSE 流解析、消息格式化
@@ -40,6 +49,7 @@ LLM-ChatBot/
 │       ├── scores.json         # 汇总评分
 │       ├── predictions/        # 各模型逐条预测（.jsonl，兼作断点缓存）
 │       └── plots/              # 输出图表
+├── api.py                      # SiliconFlow API 测试脚本
 ├── index.html
 ├── package.json
 └── vite.config.js
@@ -54,11 +64,12 @@ LLM-ChatBot/
 | 层级 | 技术 |
 |------|------|
 | 框架 | Vue 3 + Vite |
-| UI | Element Plus |
+| UI | Element Plus + @element-plus/icons-vue |
 | 状态管理 | Pinia + pinia-plugin-persistedstate |
 | 路由 | Vue Router 4 |
+| 国际化 | vue-i18n (zh/en) |
 | Markdown | markdown-it + highlight.js |
-| HTTP | Fetch API（原生流式读取） |
+| HTTP | Fetch API（原生流式读取）+ Axios |
 
 ### 快速启动
 
@@ -72,7 +83,9 @@ npm run dev
 - **多对话管理**：侧边栏支持新建、切换、重命名、删除对话，数据持久化至 localStorage
 - **流式响应**：SSE 逐 token 渲染，支持 `reasoning_content`（思维链）折叠展示
 - **模型配置**：弹窗内可切换模型、填写 API Key、调节 temperature / top_p / top_k / max_tokens
-- **Markdown 渲染**：代码块语法高亮（atom-one-dark 主题）、链接新标签打开、emoji 支持
+- **Markdown 渲染**：代码块语法高亮、链接新标签打开、emoji 支持
+- **国际化和折叠侧边栏**：支持中英文切换，侧边栏可折叠
+- **API Key 持久化**：API Key 保存至 localStorage，下次打开自动填充
 
 ### 支持模型（SiliconFlow）
 
@@ -83,6 +96,13 @@ npm run dev
 | GLM-Z1-9B | `THUDM/GLM-Z1-9B-0414` |
 
 > API Base URL：`https://api.siliconflow.cn/v1`（兼容 OpenAI 格式）
+
+### 快捷键
+
+| 操作 | 快捷键 |
+|------|--------|
+| 发送消息 | `Enter` |
+| 换行 | `Shift + Enter` |
 
 ---
 
@@ -167,3 +187,30 @@ python3 plot_extra.py
 | `results/plots/heatmap.png` | 模型 × 数据集 × 指标热力图 |
 | `results/plots/convergence_*.png` | 各指标随样本量增加的收敛曲线 |
 | `results/plots/bar_ci_*.png` | 带 95% 置信区间的模型对比条形图 |
+| `results/plots/cnn_dailymail.png` / `wmt.png` | 任务专属综合图表 |
+
+---
+
+## 附录：API 测试脚本
+
+项目根目录提供了 `api.py`，可用于快速验证 SiliconFlow API 连接：
+
+```python
+from openai import OpenAI
+
+client = OpenAI(
+    api_key="YOUR_API_KEY_HERE",
+    base_url="https://api.siliconflow.cn/v1"
+)
+
+response = client.chat.completions.create(
+    model="Qwen/Qwen3-8B",
+    messages=[
+        {"role": "system", "content": "你是一个有用的助手"},
+        {"role": "user", "content": "你好，请介绍一下你自己"}
+    ]
+)
+print(response.choices[0].message.content)
+```
+
+运行前请将 `YOUR_API_KEY_HERE` 替换为实际 API Key。
